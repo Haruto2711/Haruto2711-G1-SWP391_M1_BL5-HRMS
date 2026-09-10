@@ -203,7 +203,7 @@
             box-sizing: border-box;
 
             box-shadow:
-                0 20px 40px rgba(0, 0, 0, 0.18);
+                    0 20px 40px rgba(0, 0, 0, 0.18);
 
             animation: modalAppear 0.2s ease-out;
         }
@@ -308,7 +308,7 @@
             border-color: #2563eb;
 
             box-shadow:
-                0 0 0 3px rgba(37, 99, 235, 0.10);
+                    0 0 0 3px rgba(37, 99, 235, 0.10);
         }
 
         .edit-form-group input[readonly] {
@@ -357,7 +357,7 @@
             border-radius: 8px;
 
             box-shadow:
-                0 4px 15px rgba(0, 0, 0, 0.2);
+                    0 4px 15px rgba(0, 0, 0, 0.2);
 
             font-size: 15px;
             font-weight: 500;
@@ -515,7 +515,7 @@
             border-radius: 12px;
 
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.2);
+                    0 20px 50px rgba(0, 0, 0, 0.2);
 
             overflow: hidden;
 
@@ -616,7 +616,7 @@
             border-color: #059669;
 
             box-shadow:
-                0 0 0 3px rgba(5, 150, 105, 0.10);
+                    0 0 0 3px rgba(5, 150, 105, 0.10);
         }
 
 
@@ -759,9 +759,9 @@
 
             </a>
             <a href="${pageContext.request.contextPath}/Attendance/upload.jsp"
-                           class="btn-secondary">
+               class="btn-secondary">
 
-                            Tìm kiếm
+                Tìm kiếm
 
             </a>
 
@@ -774,11 +774,11 @@
 
         <% if (request.getAttribute("error") != null) { %>
 
-            <div class="alert-danger">
+        <div class="alert-danger">
 
-                ⚠ <%= request.getAttribute("error") %>
+            ⚠ <%= request.getAttribute("error") %>
 
-            </div>
+        </div>
 
         <% } %>
 
@@ -836,7 +836,7 @@
                                 <tr>
 
                                     <td>
-                                        ${r.date}
+                                            ${r.date}
                                     </td>
 
 
@@ -844,27 +844,27 @@
                                         font-weight:600;
                                         color:#1e293b;
                                     ">
-                                        ${r.employeeCode}
+                                            ${r.employeeCode}
                                     </td>
 
 
                                     <td>
-                                        ${r.fullName}
+                                            ${r.fullName}
                                     </td>
 
 
                                     <td style="color:#64748b;">
-                                        ${r.department}
+                                            ${r.department}
                                     </td>
 
 
                                     <td>
-                                        ${r.checkIn}
+                                            ${r.checkIn}
                                     </td>
 
 
                                     <td>
-                                        ${r.checkOut}
+                                            ${r.checkOut}
                                     </td>
 
 
@@ -875,72 +875,46 @@
                                         <!-- CHECK IN -->
 
                                         <div class="status-row">
-
                                             <c:choose>
-
-                                                <c:when test="${r.lateMinutes > 0}">
-
-                                                    <span class="badge badge-danger">
-
-                                                        Check-in:
-                                                        Muộn
-                                                        ${r.lateMinutes}
-                                                        phút
-
+                                                <c:when test="${not r.valid}">
+                                                    <span class="badge badge-danger" title="${r.errors[0]}">
+                                                        Check-in: Lỗi
                                                     </span>
-
                                                 </c:when>
-
-
-                                                <c:otherwise>
-
-                                                    <span class="badge badge-success">
-
-                                                        Check-in:
-                                                        Đúng giờ
-
+                                                <c:when test="${r.lateMinutes > 0}">
+                                                    <span class="badge badge-danger">
+                                                        Check-in: Muộn ${r.lateMinutes} phút
                                                     </span>
-
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge badge-success">
+                                                        Check-in: Đúng giờ
+                                                    </span>
                                                 </c:otherwise>
-
                                             </c:choose>
-
                                         </div>
 
 
                                         <!-- CHECK OUT -->
 
                                         <div class="status-row">
-
                                             <c:choose>
-
-                                                <c:when test="${r.earlyLeaveMinutes > 0}">
-
-                                                    <span class="badge badge-danger">
-
-                                                        Check-out:
-                                                        Sớm
-                                                        ${r.earlyLeaveMinutes}
-                                                        phút
-
-                                                    </span>
-
+                                                <c:when test="${not r.valid}">
+                                                   <span class="badge badge-danger" title="${r.errors[0]}">
+                                                       Check-in: Lỗi
+                                                   </span>
                                                 </c:when>
-
-
+                                                <c:when test="${r.earlyLeaveMinutes > 0}">
+                                                   <span class="badge badge-danger">
+                                                       Check-out: Sớm ${r.earlyLeaveMinutes} phút
+                                                   </span>
+                                                </c:when>
                                                 <c:otherwise>
-
-                                                    <span class="badge badge-success">
-
-                                                        Check-out:
-                                                        Đúng giờ
-
-                                                    </span>
-
+                                                   <span class="badge badge-success">
+                                                       Check-out: Đúng giờ
+                                                   </span>
                                                 </c:otherwise>
-
                                             </c:choose>
-
                                         </div>
 
                                     </td>
@@ -953,11 +927,11 @@
                                         <button type="button"
                                                 class="btn-edit"
                                                 onclick="openEditModal(
-                                                    '${r.employeeCode}',
-                                                    '${r.date}',
-                                                    '${r.checkIn}',
-                                                    '${r.checkOut}'
-                                                )">
+                                                        '${r.employeeCode}',
+                                                        '${r.date}',
+                                                        '${r.checkIn}',
+                                                        '${r.checkOut}'
+                                                        )">
 
                                             ✏ Sửa
 

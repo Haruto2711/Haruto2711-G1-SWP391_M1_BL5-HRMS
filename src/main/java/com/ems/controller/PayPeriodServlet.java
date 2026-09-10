@@ -50,14 +50,14 @@ public class PayPeriodServlet extends HttpServlet {
         }
         if (page < 1) page = 1;
 
-        int pageSize = 5;
+        int pageSize = 4;
         String pageSizeParam = request.getParameter("pageSize");
         if (pageSizeParam != null && !pageSizeParam.trim().isEmpty()) {
             try {
                 pageSize = Integer.parseInt(pageSizeParam);
             } catch (NumberFormatException ignored) {}
         }
-        if (pageSize < 1) pageSize = 5;
+        if (pageSize < 1) pageSize = 4;
 
         int totalFilteredItems = allPeriods.size();
         int totalPages = (int) Math.ceil((double) totalFilteredItems / pageSize);

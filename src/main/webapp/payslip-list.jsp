@@ -11,7 +11,7 @@
                     <% Integer totalFilteredItems=(Integer) request.getAttribute("totalFilteredItems"); if
                         (totalFilteredItems==null) totalFilteredItems=0; Integer currentPage=(Integer)
                         request.getAttribute("currentPage"); if (currentPage==null) currentPage=1; Integer
-                        pageSize=(Integer) request.getAttribute("pageSize"); if (pageSize==null) pageSize=5; Integer
+                        pageSize=(Integer) request.getAttribute("pageSize"); if (pageSize==null) pageSize=4; Integer
                         totalPages=(Integer) request.getAttribute("totalPages"); if (totalPages==null) totalPages=1;
                         String searchStr=(String) request.getAttribute("search"); if (searchStr==null) searchStr="" ;
                         Integer selectedPeriodId=(Integer) request.getAttribute("selectedPeriodId"); Integer

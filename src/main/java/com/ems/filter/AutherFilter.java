@@ -35,7 +35,7 @@ import java.io.IOException;
         "/pay-period-list.jsp",
         "/salary-management",
         "/salary-management.jsp",
-
+        "/Attendance/upload.jsp",
         // ── Employee (chỉ cần check đăng nhập) ──
         "/home",
         "/home.jsp",
@@ -63,6 +63,7 @@ public class AutherFilter implements Filter {
         boolean isAdminPage = path.equals("/home_admin") || path.equals("/home_admin.jsp")
                 || path.equals("/work-schedule") || path.equals("/work-schedule.jsp")
                 || path.equals("/holiday") || path.equals("/holiday.jsp")
+                ||path.equals("/Attendance/upload.jsp")
                 || path.equals("/shift-assignment") || path.equals("/shift-assignment.jsp")
                 || path.equals("/shift-management") || path.equals("/shift-management.jsp")
                 || path.equals("/pay-periods") || path.equals("/pay_periods")

@@ -21,6 +21,7 @@ public class ExcelParser {
     private static final LocalTime STANDARD_CHECKIN = LocalTime.of(8, 0); // mốc 8h sáng
     private static final LocalTime STANDARD_CHECKOUT = LocalTime.of(17, 0);
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("H:mm");
+    private static final DateTimeFormatter TIME_FORMATTER_WITH_SECONDS = DateTimeFormatter.ofPattern("H:mm:ss");
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
 
     public static List<AttendanceRecord> parse(InputStream fileInputStream) throws Exception {
@@ -36,6 +37,8 @@ public class ExcelParser {
                     continue; // bỏ qua dòng trống
                 }
 
+                int excelRowNumber = i + 1; // số dòng thực tế trong file Excel (để báo lỗi cho người dùng)
+
                 LocalDate date = readDateCell(row.getCell(0));
                 String employeeCode = readStringCell(row.getCell(1));
                 String fullName = readStringCell(row.getCell(2));
@@ -43,23 +46,50 @@ public class ExcelParser {
                 LocalTime checkIn = readTimeCell(row.getCell(4));
                 LocalTime checkOut = readTimeCell(row.getCell(5));
 
-
                 long lateMinutes = 0;
                 if (checkIn != null && checkIn.isAfter(STANDARD_CHECKIN)) {
                     lateMinutes = Duration.between(STANDARD_CHECKIN, checkIn).toMinutes();
                 }
+
                 long earlyLeaveMinutes = 0;
                 if (checkOut != null && checkOut.isBefore(STANDARD_CHECKOUT)) {
                     earlyLeaveMinutes = Duration.between(checkOut, STANDARD_CHECKOUT).toMinutes();
                 }
-                System.out.println(
-                        "DEBUG: Check-out = " + checkOut
-                                + " | Standard = " + STANDARD_CHECKOUT
-                                + " | EarlyLeave = " + earlyLeaveMinutes
-                );
 
-                result.add(new AttendanceRecord(date, employeeCode, fullName,
-                        department, checkIn, checkOut, lateMinutes, earlyLeaveMinutes));
+                AttendanceRecord record = new AttendanceRecord(date, employeeCode, fullName,
+                        department, checkIn, checkOut, lateMinutes, earlyLeaveMinutes);
+
+                record.setRowNumber(excelRowNumber);
+
+                // ==================================================
+                // VALIDATION: gắn lỗi nếu dữ liệu không hợp lệ
+                // ==================================================
+
+                if (date == null) {
+                    record.addError("Dòng " + excelRowNumber + ": Ngày không hợp lệ hoặc bị thiếu.");
+                }
+
+                if (employeeCode == null || employeeCode.isEmpty()) {
+                    record.addError("Dòng " + excelRowNumber + ": Thiếu mã nhân viên.");
+                }
+
+                if (fullName == null || fullName.isEmpty()) {
+                    record.addError("Dòng " + excelRowNumber + ": Thiếu họ và tên.");
+                }
+
+                if (checkIn == null) {
+                    record.addError("Dòng " + excelRowNumber + ": Check in không hợp lệ hoặc bị thiếu.");
+                }
+
+                if (checkOut == null) {
+                    record.addError("Dòng " + excelRowNumber + ": Check out không hợp lệ hoặc bị thiếu.");
+                }
+
+                if (checkIn != null && checkOut != null && checkOut.isBefore(checkIn)) {
+                    record.addError("Dòng " + excelRowNumber + ": Check out không được trước Check in.");
+                }
+
+                result.add(record);
             }
         }
 
@@ -84,6 +114,8 @@ public class ExcelParser {
             }
             // fallback: cột ngày được nhập dạng text "yyyy-MM-dd" hoặc "dd/MM/yyyy"
             String raw = cell.toString().trim();
+            if (raw.isEmpty()) return null;
+
             if (raw.contains("/")) {
                 return LocalDate.parse(raw, DateTimeFormatter.ofPattern("d/M/yyyy"));
             }
@@ -99,9 +131,16 @@ public class ExcelParser {
             if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
                 return cell.getLocalDateTimeCellValue().toLocalTime();
             }
-            // fallback: cột giờ được nhập dạng text "8:15" hoặc "08:15"
+
+            // fallback: cột giờ được nhập dạng text "8:15", "08:15" hoặc "08:15:00"
             String raw = cell.toString().trim();
-            return LocalTime.parse(raw, TIME_FORMATTER);
+            if (raw.isEmpty()) return null;
+
+            try {
+                return LocalTime.parse(raw, TIME_FORMATTER);
+            } catch (Exception ex) {
+                return LocalTime.parse(raw, TIME_FORMATTER_WITH_SECONDS);
+            }
         } catch (Exception e) {
             return null;
         }

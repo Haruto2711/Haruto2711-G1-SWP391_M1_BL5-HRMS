@@ -109,7 +109,7 @@ public class PayslipServlet extends HttpServlet {
         if (page < 1)
             page = 1;
 
-        int pageSize = 5;
+        int pageSize = 4;
         String pageSizeParam = request.getParameter("pageSize");
         if (pageSizeParam != null && !pageSizeParam.trim().isEmpty()) {
             try {
@@ -118,7 +118,7 @@ public class PayslipServlet extends HttpServlet {
             }
         }
         if (pageSize < 1)
-            pageSize = 5;
+            pageSize = 4;
 
         int totalFilteredItems = payslips.size();
         int totalPages = (int) Math.ceil((double) totalFilteredItems / pageSize);
